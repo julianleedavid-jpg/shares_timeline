@@ -31,5 +31,12 @@
         "VOD.L",
         "VZ"
     ],
-    "Invest": []
+    "Invest": [
+        "BRK.B",
+        "GAW.L",
+        "KMK.L",
+        "PAF.L",
+        "SSLN.L",
+        "STAN.L"
+    ]
 }
