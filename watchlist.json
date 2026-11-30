@@ -10,12 +10,25 @@
         "UKW.L"
     ],
     "SIPP": [
+        "AV.L",
+        "BARC.L",
+        "BLND.L",
+        "BOWL.L",
+        "DUKE.L",
+        "GSK.L",
+        "LGEN.L",
+        "LLOY.L",
         "LMP.L",
         "MNG.L",
         "MO",
         "NG.L",
+        "NWG.L",
+        "RR.L",
         "SBRY.L",
+        "SDLF.L",
         "UKW.L",
+        "UPS",
+        "VOD.L",
         "VZ"
     ]
 }
