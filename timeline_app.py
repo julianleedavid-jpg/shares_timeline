@@ -43,470 +43,133 @@ TIMELINE_PRESETS = {
 }
 
 FTSE100_PRESET_TICKERS = [
-    "III.L",
-    "ABDN.L",
-    "ADM.L",
-    "AAF.L",
-    "ALW.L",
-    "AAL.L",
-    "ANTO.L",
-    "ABF.L",
-    "AZN.L",
-    "AUTO.L",
-    "AV.L",
-    "BAB.L",
-    "BA.L",
-    "BBY.L",
-    "BARC.L",
-    "BTRW.L",
-    "BP.L",
-    "BATS.L",
-    "BLND.L",
-    "BT-A.L",
-    "BNZL.L",
-    "CNA.L",
-    "CCH.L",
-    "CCEP.L",
-    "CPG.L",
-    "DGE.L",
-    "DPLM.L",
-    "EDV.L",
-    "ENT.L",
-    "EXPN.L",
-    "FCIT.L",
-    "FRES.L",
-    "GLEN.L",
-    "GSK.L",
-    "HLN.L",
-    "HLMA.L",
-    "HSX.L",
-    "HSBA.L",
-    "IMI.L",
-    "IMB.L",
-    "INF.L",
-    "IHG.L",
-    "IAG.L",
-    "ITRK.L",
-    "KGF.L",
-    "LAND.L",
-    "LGEN.L",
-    "LLOY.L",
-    "LSEG.L",
-    "MNG.L",
-    "MKS.L",
-    "MRO.L",
-    "NG.L",
-    "NXT.L",
-    "PCT.L",
-    "PSON.L",
-    "PRU.L",
-    "RKT.L",
-    "REL.L",
-    "RTO.L",
-    "RIO.L",
-    "RR.L",
-    "SGE.L",
-    "SBRY.L",
-    "SMT.L",
-    "SGRO.L",
-    "SVT.L",
-    "SHEL.L",
-    "SMIN.L",
-    "SN.L",
-    "SSE.L",
-    "STAN.L",
-    "SDLF.L",
-    "TSCO.L",
-    "ULVR.L",
-    "UU.L",
-    "VOD.L",
-    "WEIR.L",
+    "III.L", "ABDN.L", "ADM.L", "AAF.L", "ALW.L", "AAL.L", "ANTO.L", "ABF.L",
+    "AZN.L", "AUTO.L", "AV.L", "BAB.L", "BA.L", "BBY.L", "BARC.L", "BTRW.L",
+    "BP.L", "BATS.L", "BLND.L", "BT-A.L", "BNZL.L", "CNA.L", "CCH.L", "CCEP.L",
+    "CPG.L", "DGE.L", "DPLM.L", "EDV.L", "ENT.L", "EXPN.L", "FCIT.L", "FRES.L",
+    "GLEN.L", "GSK.L", "HLN.L", "HLMA.L", "HSX.L", "HSBA.L", "IMI.L", "IMB.L",
+    "INF.L", "IHG.L", "IAG.L", "ITRK.L", "KGF.L", "LAND.L", "LGEN.L", "LLOY.L",
+    "LSEG.L", "MNG.L", "MKS.L", "MRO.L", "NG.L", "NXT.L", "PCT.L", "PSON.L",
+    "PRU.L", "RKT.L", "REL.L", "RTO.L", "RIO.L", "RR.L", "SGE.L", "SBRY.L",
+    "SMT.L", "SGRO.L", "SVT.L", "SHEL.L", "SMIN.L", "SN.L", "SSE.L", "STAN.L",
+    "SDLF.L", "TSCO.L", "ULVR.L", "UU.L", "VOD.L", "WEIR.L",
 ]
 
 SP500_PRESET_TICKERS = [
-    "MMM",
-    "AOS",
-    "ABT",
-    "ABBV",
-    "ACN",
-    "ADBE",
-    "AES",
-    "AFL",
-    "A",
-    "APD",
-    "ABNB",
-    "AKAM",
-    "ALB",
-    "ARE",
-    "ALGN",
-    "ALLE",
-    "LNT",
-    "ALL",
-    "GOOGL",
-    "GOOG",
-    "MO",
-    "AMZN",
-    "AMCR",
-    "AMD",
-    "AEE",
-    "AEP",
-    "AXP",
-    "AIG",
-    "AMT",
-    "AWK",
-    "AMP",
-    "AME",
-    "AMGN",
-    "APH",
-    "ADI",
-    "AON",
-    "APA",
-    "APO",
-    "AAPL",
-    "AMAT",
-    "APP",
-    "APTV",
-    "ACGL",
-    "ADM",
-    "ARES",
-    "ANET",
-    "AJG",
-    "AIZ",
-    "T",
-    "ATO",
-    "NVDA",
-    "BRK-B",
-    "TSLA",
-    "UNH",
-    "LLY",
-    "JPM",
-    "XOM",
-    "JNJ",
-    "V",
-    "PG",
-    "AVGO",
-    "META",
-    "HD",
-    "CVX",
-    "MRK",
-    "PEP",
-    "COST",
-    "KO",
-    "CSCO",
-    "WMT",
-    "TMO",
-    "MCD",
-    "PFE",
-    "CRM",
-    "BAC",
-    "CMCSA",
-    "LIN",
-    "NFLX",
-    "ORCL",
-    "DHR",
-    "WFC",
-    "DIS",
-    "TXN",
-    "PM",
-    "VZ",
-    "INTU",
-    "COP",
-    "CAT",
-    "UNP",
-    "LOW",
-    "IBM",
-    "BMY",
-    "SPGI",
-    "RTX",
-    "HON",
-    "BA",
-    "UPS",
-    "GE",
-    "QCOM",
-    "NKE",
-    "PLD",
-    "NOW",
-    "BKNG",
-    "SBUX",
-    "MS",
-    "ELV",
-    "MDT",
-    "GS",
-    "DE",
-    "ADP",
-    "LMT",
-    "TJX",
-    "BLK",
-    "ISRG",
-    "MDLZ",
-    "GILD",
-    "MMC",
-    "SYK",
-    "REGN",
-    "VRTX",
-    "ETN",
-    "LRCX",
-    "SCHW",
-    "CVS",
-    "ZTS",
-    "CI",
-    "CB",
-    "MU",
-    "PLTR",
-    "PANW",
-    "GEV",
-    "DELL",
-    "C",
-    "WELL",
-    "KLAC",
-    "TWLO",
-    "OKTA",
-    "ILMN",
-    "RDDT",
-    "FERG",
-    "MRVL",
-    "FLEX",
+    "MMM", "AOS", "ABT", "ABBV", "ACN", "ADBE", "AES", "AFL", "A", "APD",
+    "ABNB", "AKAM", "ALB", "ARE", "ALGN", "ALLE", "LNT", "ALL", "GOOGL", "GOOG",
+    "MO", "AMZN", "AMCR", "AMD", "AEE", "AEP", "AXP", "AIG", "AMT", "AWK",
+    "AMP", "AME", "AMGN", "APH", "ADI", "AON", "APA", "APO", "AAPL", "AMAT",
+    "APP", "APTV", "ACGL", "ADM", "ARES", "ANET", "AJG", "AIZ", "T", "ATO",
+    "NVDA", "BRK-B", "TSLA", "UNH", "LLY", "JPM", "XOM", "JNJ", "V", "PG",
+    "AVGO", "META", "HD", "CVX", "MRK", "PEP", "COST", "KO", "CSCO", "WMT",
+    "TMO", "MCD", "PFE", "CRM", "BAC", "CMCSA", "LIN", "NFLX", "ORCL", "DHR",
+    "WFC", "DIS", "TXN", "PM", "VZ", "INTU", "COP", "CAT", "UNP", "LOW",
+    "IBM", "BMY", "SPGI", "RTX", "HON", "BA", "UPS", "GE", "QCOM", "NKE",
+    "PLD", "NOW", "BKNG", "SBUX", "MS", "ELV", "MDT", "GS", "DE", "ADP",
+    "LMT", "TJX", "BLK", "ISRG", "MDLZ", "GILD", "MMC", "SYK", "REGN", "VRTX",
+    "ETN", "LRCX", "SCHW", "CVS", "ZTS", "CI", "CB", "MU", "PLTR", "PANW",
+    "GEV", "DELL", "C", "WELL", "KLAC", "TWLO", "OKTA", "ILMN", "RDDT", "FERG",
+    "MRVL", "FLEX",
 ]
 
 KNOWN_TICKER_SECTORS = {
-    # Technology
-    "AAPL": "Technology",
-    "MSFT": "Technology",
-    "NVDA": "Technology",
-    "AVGO": "Technology",
-    "ORCL": "Technology",
-    "CRM": "Technology",
-    "INTU": "Technology",
-    "ADBE": "Technology",
-    "CSCO": "Technology",
-    "IBM": "Technology",
-    "QCOM": "Technology",
-    "NOW": "Technology",
-    "TXN": "Technology",
-    "ADI": "Technology",
-    "AMAT": "Technology",
-    "LRCX": "Technology",
-    "KLAC": "Technology",
-    "MRVL": "Technology",
-    "PLTR": "Technology",
-    "PANW": "Technology",
-    "APH": "Technology",
-    "ANET": "Technology",
-    "AKAM": "Technology",
-    "TWLO": "Technology",
-    "OKTA": "Technology",
-    "DELL": "Technology",
-    "ALW.L": "Technology",
-    "AUTO.L": "Technology",
-    "SGE.L": "Technology",
-    # Communication Services
-    "GOOGL": "Communication Services",
-    "GOOG": "Communication Services",
-    "META": "Communication Services",
-    "NFLX": "Communication Services",
-    "DIS": "Communication Services",
-    "CMCSA": "Communication Services",
-    "VZ": "Communication Services",
-    "T": "Communication Services",
-    "RDDT": "Communication Services",
-    "VOD.L": "Communication Services",
+    "AAPL": "Technology", "MSFT": "Technology", "NVDA": "Technology",
+    "AVGO": "Technology", "ORCL": "Technology", "CRM": "Technology",
+    "INTU": "Technology", "ADBE": "Technology", "CSCO": "Technology",
+    "IBM": "Technology", "QCOM": "Technology", "NOW": "Technology",
+    "TXN": "Technology", "ADI": "Technology", "AMAT": "Technology",
+    "LRCX": "Technology", "KLAC": "Technology", "MRVL": "Technology",
+    "PLTR": "Technology", "PANW": "Technology", "APH": "Technology",
+    "ANET": "Technology", "AKAM": "Technology", "TWLO": "Technology",
+    "OKTA": "Technology", "DELL": "Technology", "ALW.L": "Technology",
+    "AUTO.L": "Technology", "SGE.L": "Technology",
+    "GOOGL": "Communication Services", "GOOG": "Communication Services",
+    "META": "Communication Services", "NFLX": "Communication Services",
+    "DIS": "Communication Services", "CMCSA": "Communication Services",
+    "VZ": "Communication Services", "T": "Communication Services",
+    "RDDT": "Communication Services", "VOD.L": "Communication Services",
     "BT-A.L": "Communication Services",
-    # Consumer Cyclical
-    "AMZN": "Consumer Cyclical",
-    "TSLA": "Consumer Cyclical",
-    "HD": "Consumer Cyclical",
-    "MCD": "Consumer Cyclical",
-    "LOW": "Consumer Cyclical",
-    "BKNG": "Consumer Cyclical",
-    "SBUX": "Consumer Cyclical",
-    "NKE": "Consumer Cyclical",
-    "TJX": "Consumer Cyclical",
-    "ABNB": "Consumer Cyclical",
-    "APTV": "Consumer Cyclical",
-    "BOWL.L": "Consumer Cyclical",
-    "BWY.L": "Consumer Cyclical",
-    "BTRW.L": "Consumer Cyclical",
-    "ENT.L": "Consumer Cyclical",
-    "IHG.L": "Consumer Cyclical",
-    "KGF.L": "Consumer Cyclical",
-    "NXT.L": "Consumer Cyclical",
+    "AMZN": "Consumer Cyclical", "TSLA": "Consumer Cyclical",
+    "HD": "Consumer Cyclical", "MCD": "Consumer Cyclical",
+    "LOW": "Consumer Cyclical", "BKNG": "Consumer Cyclical",
+    "SBUX": "Consumer Cyclical", "NKE": "Consumer Cyclical",
+    "TJX": "Consumer Cyclical", "ABNB": "Consumer Cyclical",
+    "APTV": "Consumer Cyclical", "BOWL.L": "Consumer Cyclical",
+    "BWY.L": "Consumer Cyclical", "BTRW.L": "Consumer Cyclical",
+    "ENT.L": "Consumer Cyclical", "IHG.L": "Consumer Cyclical",
+    "KGF.L": "Consumer Cyclical", "NXT.L": "Consumer Cyclical",
     "PSON.L": "Consumer Cyclical",
-    # Consumer Defensive
-    "PG": "Consumer Defensive",
-    "COST": "Consumer Defensive",
-    "WMT": "Consumer Defensive",
-    "KO": "Consumer Defensive",
-    "PEP": "Consumer Defensive",
-    "PM": "Consumer Defensive",
-    "MO": "Consumer Defensive",
-    "MDLZ": "Consumer Defensive",
-    "CL": "Consumer Defensive",
-    "ULVR.L": "Consumer Defensive",
-    "DGE.L": "Consumer Defensive",
-    "TSCO.L": "Consumer Defensive",
-    "ABF.L": "Consumer Defensive",
-    "BATS.L": "Consumer Defensive",
-    "CCH.L": "Consumer Defensive",
-    "CCEP.L": "Consumer Defensive",
-    "CPG.L": "Consumer Defensive",
-    "IMB.L": "Consumer Defensive",
-    "MKS.L": "Consumer Defensive",
-    "RKT.L": "Consumer Defensive",
+    "PG": "Consumer Defensive", "COST": "Consumer Defensive",
+    "WMT": "Consumer Defensive", "KO": "Consumer Defensive",
+    "PEP": "Consumer Defensive", "PM": "Consumer Defensive",
+    "MO": "Consumer Defensive", "MDLZ": "Consumer Defensive",
+    "CL": "Consumer Defensive", "ULVR.L": "Consumer Defensive",
+    "DGE.L": "Consumer Defensive", "TSCO.L": "Consumer Defensive",
+    "ABF.L": "Consumer Defensive", "BATS.L": "Consumer Defensive",
+    "CCH.L": "Consumer Defensive", "CCEP.L": "Consumer Defensive",
+    "CPG.L": "Consumer Defensive", "IMB.L": "Consumer Defensive",
+    "MKS.L": "Consumer Defensive", "RKT.L": "Consumer Defensive",
     "SBRY.L": "Consumer Defensive",
-    # Financial Services
-    "BRK-B": "Financial Services",
-    "JPM": "Financial Services",
-    "V": "Financial Services",
-    "BAC": "Financial Services",
-    "WFC": "Financial Services",
-    "MS": "Financial Services",
-    "GS": "Financial Services",
-    "BLK": "Financial Services",
-    "AXP": "Financial Services",
-    "SPGI": "Financial Services",
-    "SCHW": "Financial Services",
-    "MMC": "Financial Services",
-    "CB": "Financial Services",
-    "PGR": "Financial Services",
-    "AFL": "Financial Services",
-    "AIG": "Financial Services",
-    "AMP": "Financial Services",
-    "AON": "Financial Services",
-    "AJG": "Financial Services",
-    "AIZ": "Financial Services",
-    "ACGL": "Financial Services",
-    "APO": "Financial Services",
-    "ARES": "Financial Services",
-    "C": "Financial Services",
-    "AV.L": "Financial Services",
-    "BARC.L": "Financial Services",
-    "LLOY.L": "Financial Services",
-    "NWG.L": "Financial Services",
-    "HSBA.L": "Financial Services",
-    "LGEN.L": "Financial Services",
-    "MNG.L": "Financial Services",
-    "SDLF.L": "Financial Services",
-    "DUKE.L": "Financial Services",
-    "III.L": "Financial Services",
-    "ABDN.L": "Financial Services",
-    "ADM.L": "Financial Services",
-    "HSX.L": "Financial Services",
-    "LSEG.L": "Financial Services",
-    "PRU.L": "Financial Services",
-    "SDR.L": "Financial Services",
-    "SMT.L": "Financial Services",
-    "STAN.L": "Financial Services",
-    "FCIT.L": "Financial Services",
-    "PCT.L": "Financial Services",
-    # Healthcare
-    "UNH": "Healthcare",
-    "LLY": "Healthcare",
-    "JNJ": "Healthcare",
-    "ABBV": "Healthcare",
-    "MRK": "Healthcare",
-    "TMO": "Healthcare",
-    "ABT": "Healthcare",
-    "PFE": "Healthcare",
-    "DHR": "Healthcare",
-    "BMY": "Healthcare",
-    "AMGN": "Healthcare",
-    "ELV": "Healthcare",
-    "MDT": "Healthcare",
-    "ISRG": "Healthcare",
-    "GILD": "Healthcare",
-    "SYK": "Healthcare",
-    "REGN": "Healthcare",
-    "VRTX": "Healthcare",
-    "CVS": "Healthcare",
-    "ZTS": "Healthcare",
-    "CI": "Healthcare",
-    "ALGN": "Healthcare",
-    "A": "Healthcare",
-    "ILMN": "Healthcare",
-    "GSK.L": "Healthcare",
-    "AZN.L": "Healthcare",
-    "HLN.L": "Healthcare",
-    "HLMA.L": "Healthcare",
-    "SN.L": "Healthcare",
-    # Industrials
-    "CAT": "Industrials",
-    "GE": "Industrials",
-    "RTX": "Industrials",
-    "HON": "Industrials",
-    "UNP": "Industrials",
-    "BA": "Industrials",
-    "UPS": "Industrials",
-    "DE": "Industrials",
-    "ADP": "Industrials",
-    "LMT": "Industrials",
-    "ETN": "Industrials",
-    "GEV": "Industrials",
-    "MMM": "Industrials",
-    "AOS": "Industrials",
-    "ALLE": "Industrials",
-    "AME": "Industrials",
-    "FERG": "Industrials",
-    "FLEX": "Industrials",
-    "RR.L": "Industrials",
-    "BA.L": "Industrials",
-    "BAB.L": "Industrials",
-    "BNZL.L": "Industrials",
-    "DPLM.L": "Industrials",
-    "EXPN.L": "Industrials",
-    "IMI.L": "Industrials",
-    "INF.L": "Industrials",
-    "ITRK.L": "Industrials",
-    "REL.L": "Industrials",
-    "RTO.L": "Industrials",
-    "SMIN.L": "Industrials",
-    "WEIR.L": "Industrials",
-    "AAF.L": "Industrials",
-    "BBY.L": "Industrials",
+    "BRK-B": "Financial Services", "JPM": "Financial Services",
+    "V": "Financial Services", "BAC": "Financial Services",
+    "WFC": "Financial Services", "MS": "Financial Services",
+    "GS": "Financial Services", "BLK": "Financial Services",
+    "AXP": "Financial Services", "SPGI": "Financial Services",
+    "SCHW": "Financial Services", "MMC": "Financial Services",
+    "CB": "Financial Services", "PGR": "Financial Services",
+    "AFL": "Financial Services", "AIG": "Financial Services",
+    "AMP": "Financial Services", "AON": "Financial Services",
+    "AJG": "Financial Services", "AIZ": "Financial Services",
+    "ACGL": "Financial Services", "APO": "Financial Services",
+    "ARES": "Financial Services", "C": "Financial Services",
+    "AV.L": "Financial Services", "BARC.L": "Financial Services",
+    "LLOY.L": "Financial Services", "NWG.L": "Financial Services",
+    "HSBA.L": "Financial Services", "LGEN.L": "Financial Services",
+    "MNG.L": "Financial Services", "SDLF.L": "Financial Services",
+    "DUKE.L": "Financial Services", "III.L": "Financial Services",
+    "ABDN.L": "Financial Services", "ADM.L": "Financial Services",
+    "HSX.L": "Financial Services", "LSEG.L": "Financial Services",
+    "PRU.L": "Financial Services", "SDR.L": "Financial Services",
+    "SMT.L": "Financial Services", "STAN.L": "Financial Services",
+    "FCIT.L": "Financial Services", "PCT.L": "Financial Services",
+    "UNH": "Healthcare", "LLY": "Healthcare", "JNJ": "Healthcare",
+    "ABBV": "Healthcare", "MRK": "Healthcare", "TMO": "Healthcare",
+    "ABT": "Healthcare", "PFE": "Healthcare", "DHR": "Healthcare",
+    "BMY": "Healthcare", "AMGN": "Healthcare", "ELV": "Healthcare",
+    "MDT": "Healthcare", "ISRG": "Healthcare", "GILD": "Healthcare",
+    "SYK": "Healthcare", "REGN": "Healthcare", "VRTX": "Healthcare",
+    "CVS": "Healthcare", "ZTS": "Healthcare", "CI": "Healthcare",
+    "ALGN": "Healthcare", "A": "Healthcare", "ILMN": "Healthcare",
+    "GSK.L": "Healthcare", "AZN.L": "Healthcare", "HLN.L": "Healthcare",
+    "HLMA.L": "Healthcare", "SN.L": "Healthcare",
+    "CAT": "Industrials", "GE": "Industrials", "RTX": "Industrials",
+    "HON": "Industrials", "UNP": "Industrials", "BA": "Industrials",
+    "UPS": "Industrials", "DE": "Industrials", "ADP": "Industrials",
+    "LMT": "Industrials", "ETN": "Industrials", "GEV": "Industrials",
+    "MMM": "Industrials", "AOS": "Industrials", "ALLE": "Industrials",
+    "AME": "Industrials", "FERG": "Industrials", "FLEX": "Industrials",
+    "RR.L": "Industrials", "BA.L": "Industrials", "BAB.L": "Industrials",
+    "BNZL.L": "Industrials", "DPLM.L": "Industrials", "EXPN.L": "Industrials",
+    "IMI.L": "Industrials", "INF.L": "Industrials", "ITRK.L": "Industrials",
+    "REL.L": "Industrials", "RTO.L": "Industrials", "SMIN.L": "Industrials",
+    "WEIR.L": "Industrials", "AAF.L": "Industrials", "BBY.L": "Industrials",
     "MRO.L": "Industrials",
-    # Energy
-    "XOM": "Energy",
-    "CVX": "Energy",
-    "COP": "Energy",
-    "APA": "Energy",
-    "SHEL.L": "Energy",
-    "BP.L": "Energy",
-    # Basic Materials
-    "LIN": "Basic Materials",
-    "APD": "Basic Materials",
-    "ALB": "Basic Materials",
-    "AMCR": "Basic Materials",
-    "RIO.L": "Basic Materials",
-    "GLEN.L": "Basic Materials",
-    "AAL.L": "Basic Materials",
-    "ANTO.L": "Basic Materials",
-    "EDV.L": "Basic Materials",
+    "XOM": "Energy", "CVX": "Energy", "COP": "Energy",
+    "APA": "Energy", "SHEL.L": "Energy", "BP.L": "Energy",
+    "LIN": "Basic Materials", "APD": "Basic Materials", "ALB": "Basic Materials",
+    "AMCR": "Basic Materials", "RIO.L": "Basic Materials", "GLEN.L": "Basic Materials",
+    "AAL.L": "Basic Materials", "ANTO.L": "Basic Materials", "EDV.L": "Basic Materials",
     "FRES.L": "Basic Materials",
-    # Utilities
-    "NEE": "Utilities",
-    "SO": "Utilities",
-    "DUK": "Utilities",
-    "AEP": "Utilities",
-    "SRE": "Utilities",
-    "AES": "Utilities",
-    "LNT": "Utilities",
-    "AEE": "Utilities",
-    "AWK": "Utilities",
-    "ATO": "Utilities",
-    "NG.L": "Utilities",
-    "UKW.L": "Utilities",
-    "SSE.L": "Utilities",
-    "SVT.L": "Utilities",
-    "UU.L": "Utilities",
+    "NEE": "Utilities", "SO": "Utilities", "DUK": "Utilities",
+    "AEP": "Utilities", "SRE": "Utilities", "AES": "Utilities",
+    "LNT": "Utilities", "AEE": "Utilities", "AWK": "Utilities",
+    "ATO": "Utilities", "NG.L": "Utilities", "UKW.L": "Utilities",
+    "SSE.L": "Utilities", "SVT.L": "Utilities", "UU.L": "Utilities",
     "CNA.L": "Utilities",
-    # Real Estate
-    "PLD": "Real Estate",
-    "WELL": "Real Estate",
-    "ARE": "Real Estate",
-    "AMT": "Real Estate",
-    "BLND.L": "Real Estate",
-    "LMP.L": "Real Estate",
-    "LAND.L": "Real Estate",
-    "SGRO.L": "Real Estate",
+    "PLD": "Real Estate", "WELL": "Real Estate", "ARE": "Real Estate",
+    "AMT": "Real Estate", "BLND.L": "Real Estate", "LMP.L": "Real Estate",
+    "LAND.L": "Real Estate", "SGRO.L": "Real Estate",
 }
 
 
@@ -595,11 +258,10 @@ def get_live_sp500_tickers() -> list[str]:
     return clean_tickers(SP500_PRESET_TICKERS)
 
 
-# --- GITHUB CONTENTS API PERSISTENCE ---
 def sync_json_to_github(
-    repo_path: str, data_obj: dict, commit_message: str
+    file_path: str, data_obj: dict, commit_message: str
 ) -> tuple[bool, str]:
-    """Commits a JSON-serializable dict to GitHub via the Contents API when configured."""
+    """Commits a JSON object to GitHub via the Contents API when [github] secrets exist."""
     try:
         gh_cfg = st.secrets.get("github", {})
     except Exception:
@@ -612,28 +274,28 @@ def sync_json_to_github(
     if not token or not repo:
         return False, "GitHub secrets not configured; saved locally only."
 
-    url = f"https://api.github.com/repos/{repo}/contents/{repo_path}"
+    url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
     }
 
     sha = None
-    try:
-        get_resp = requests.get(
-            url, headers=headers, params={"ref": branch}, timeout=10
+    get_resp = requests.get(
+        url, headers=headers, params={"ref": branch}, timeout=10
+    )
+    if get_resp.status_code == 200:
+        sha = get_resp.json().get("sha")
+    elif get_resp.status_code != 404:
+        return (
+            False,
+            f"GitHub read failed ({get_resp.status_code}): {get_resp.text}",
         )
-        if get_resp.status_code == 200:
-            sha = get_resp.json().get("sha")
-        elif get_resp.status_code not in (404,):
-            return False, f"GitHub read failed ({get_resp.status_code})."
-    except Exception as exc:
-        return False, f"GitHub read error: {exc}"
 
-    content_str = json.dumps(data_obj, indent=4) + "\n"
+    content_json = json.dumps(data_obj, indent=4) + "\n"
     payload = {
         "message": commit_message,
-        "content": base64.b64encode(content_str.encode("utf-8")).decode(
+        "content": base64.b64encode(content_json.encode("utf-8")).decode(
             "ascii"
         ),
         "branch": branch,
@@ -641,17 +303,17 @@ def sync_json_to_github(
     if sha:
         payload["sha"] = sha
 
-    try:
-        put_resp = requests.put(url, headers=headers, json=payload, timeout=10)
-        if put_resp.status_code in (200, 201):
-            return True, f"Synced {repo_path} to GitHub."
-        return False, f"GitHub commit failed ({put_resp.status_code})."
-    except Exception as exc:
-        return False, f"GitHub commit error: {exc}"
+    put_resp = requests.put(url, headers=headers, json=payload, timeout=10)
+    if put_resp.status_code in (200, 201):
+        return True, f"Committed {file_path} to GitHub."
+    return (
+        False,
+        f"GitHub commit failed ({put_resp.status_code}): {put_resp.text}",
+    )
 
 
-def load_watchlists() -> dict[str, list[str]]:
-    """Loads watchlists dictionary from local JSON file."""
+def load_watchlists() -> dict:
+    """Loads watchlists dictionary from local JSON file, falling back to defaults."""
     if os.path.exists(WATCHLIST_FILE):
         try:
             with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
@@ -659,22 +321,14 @@ def load_watchlists() -> dict[str, list[str]]:
             if isinstance(data, list):
                 return {"Main Watchlist": clean_tickers(data)}
             if isinstance(data, dict) and data:
-                loaded = {
-                    str(k).strip(): clean_tickers(
-                        v if isinstance(v, list) else []
-                    )
-                    for k, v in data.items()
-                    if str(k).strip()
-                }
-                if loaded:
-                    return loaded
+                return {k: clean_tickers(v) for k, v in data.items()}
         except Exception:
             pass
     return {k: clean_tickers(v) for k, v in DEFAULT_WATCHLISTS.items()}
 
 
-def save_watchlists(watchlists: dict[str, list[str]]) -> bool:
-    """Saves watchlists locally and syncs to GitHub if configured."""
+def save_watchlists(watchlists: dict) -> bool:
+    """Saves watchlists locally and optionally syncs to GitHub."""
     sorted_watchlists = {k: clean_tickers(v) for k, v in watchlists.items()}
     local_ok = False
     try:
@@ -684,26 +338,18 @@ def save_watchlists(watchlists: dict[str, list[str]]) -> bool:
     except OSError:
         local_ok = False
 
-    try:
-        gh_path = st.secrets.get("github", {}).get(
-            "watchlist_path", WATCHLIST_FILE
-        )
-    except Exception:
-        gh_path = WATCHLIST_FILE
-
     gh_ok, gh_msg = sync_json_to_github(
-        gh_path, sorted_watchlists, "Update watchlist.json from timeline app"
+        WATCHLIST_FILE,
+        sorted_watchlists,
+        "Update watchlist.json from timeline app",
     )
     if gh_ok:
         st.toast(gh_msg, icon="✅")
-    elif not local_ok:
-        st.warning(f"Could not save watchlist: {gh_msg}")
-
     return local_ok or gh_ok
 
 
 def load_sector_overrides() -> dict[str, str]:
-    """Loads user-edited ticker-to-sector overrides from local JSON."""
+    """Loads manual ticker-to-sector overrides from local JSON file."""
     if os.path.exists(SECTOR_OVERRIDES_FILE):
         try:
             with open(SECTOR_OVERRIDES_FILE, "r", encoding="utf-8") as f:
@@ -720,7 +366,7 @@ def load_sector_overrides() -> dict[str, str]:
 
 
 def save_sector_overrides(overrides: dict[str, str]) -> bool:
-    """Saves user-edited ticker-to-sector mappings locally and to GitHub if configured."""
+    """Saves manual sector overrides locally and optionally syncs to GitHub."""
     cleaned = {
         str(k).strip().upper(): str(v).strip()
         for k, v in overrides.items()
@@ -762,64 +408,54 @@ def apply_tickers_to_watchlist(
 
     existing_set = set(existing)
     truly_new = [t for t in deduped if t not in existing_set]
-    overlap_dupes = len(deduped) - len(truly_new)
+    skipped_dupes = batch_dupes + (len(deduped) - len(truly_new))
     st.session_state.watchlists[wl_name] = clean_tickers(existing + truly_new)
     save_watchlists(st.session_state.watchlists)
-    return len(truly_new), batch_dupes + overlap_dupes
+    return len(truly_new), skipped_dupes
 
 
 def extract_raw_imported_tokens(uploaded_file, pasted_text: str) -> list[str]:
-    """Extracts raw ticker tokens before deduplication from an uploaded file or pasted text."""
-    extracted: list[str] = []
+    """Extracts raw candidate ticker strings from an uploaded file and/or pasted text."""
+    tokens: list[str] = []
 
     if uploaded_file is not None:
-        filename = uploaded_file.name.lower()
         raw_bytes = uploaded_file.getvalue()
-        text_content = raw_bytes.decode("utf-8", errors="ignore")
+        text = raw_bytes.decode("utf-8", errors="ignore")
+        fname = uploaded_file.name.lower()
 
-        if filename.endswith(".json"):
-            parsed = json.loads(text_content)
-            if isinstance(parsed, list):
-                extracted.extend(parsed)
-            elif isinstance(parsed, dict):
+        if fname.endswith(".json"):
+            parsed = json.loads(text)
+            if isinstance(parsed, dict):
                 for val in parsed.values():
                     if isinstance(val, list):
-                        extracted.extend(val)
-        elif filename.endswith(".csv"):
-            df = pd.read_csv(io.StringIO(text_content))
-            if not df.empty:
-                target_col = None
-                for col in df.columns:
-                    if str(col).strip().lower() in {
-                        "ticker",
-                        "tickers",
-                        "symbol",
-                        "symbols",
-                    }:
-                        target_col = col
-                        break
-                series = (
-                    df[target_col] if target_col is not None else df.iloc[:, 0]
-                )
-                for val in series.dropna().astype(str):
-                    for part in val.replace("\n", ",").split(","):
-                        extracted.append(part)
+                        tokens.extend(val)
+            elif isinstance(parsed, list):
+                tokens.extend(parsed)
+        elif fname.endswith(".csv"):
+            df_up = pd.read_csv(io.StringIO(text))
+            target_col = next(
+                (
+                    c
+                    for c in df_up.columns
+                    if str(c).strip().upper() in {"TICKER", "SYMBOL"}
+                ),
+                df_up.columns[0] if not df_up.empty else None,
+            )
+            if target_col is not None:
+                for cell in df_up[target_col].dropna().astype(str):
+                    tokens.extend(cell.replace("\n", ",").split(","))
         else:
-            for line in text_content.replace("\r\n", "\n").split("\n"):
-                for part in line.split(","):
-                    extracted.append(part)
+            tokens.extend(text.replace("\n", ",").split(","))
 
     if pasted_text and pasted_text.strip():
-        for line in pasted_text.replace("\r\n", "\n").split("\n"):
-            for part in line.split(","):
-                extracted.append(part)
+        tokens.extend(pasted_text.replace("\n", ",").split(","))
 
-    return extracted
+    return tokens
 
 
 @st.cache_data(ttl=86400)
 def fetch_live_sector_cached(symbol: str) -> str | None:
-    """Attempts to fetch sector from yfinance; returns None when unavailable so failures aren't cached."""
+    """Attempts to fetch sector from yfinance; returns None when unavailable."""
     sym = symbol.strip().upper()
     for attempt in range(2):
         try:
@@ -830,7 +466,11 @@ def fetch_live_sector_cached(symbol: str) -> str | None:
                     return str(sec).strip()
         except Exception as exc:
             msg = str(exc).lower()
-            if "429" in msg or "ratelimit" in msg or "too many" in msg:
+            if (
+                "429" in msg
+                or "ratelimit" in msg
+                or "too many" in msg
+            ):
                 time.sleep(1.0 * (attempt + 1))
             else:
                 break
@@ -913,21 +553,24 @@ def fetch_timeline_prices(
 def build_sector_averages_df(
     prices_df: pd.DataFrame, ticker_to_sector: dict[str, str]
 ) -> tuple[pd.DataFrame, dict[str, str]]:
-    """Groups ticker columns by sector and computes the row-wise mean value per sector."""
-    sector_groups: dict[str, list[str]] = {}
+    """Averages prices across tickers grouped by sector; returns (sector_df, sector_ticker_labels)."""
+    grouped: dict[str, list[str]] = {}
     for col in prices_df.columns:
         sym = str(col).strip().upper()
         sec = ticker_to_sector.get(sym, "Unclassified")
-        sector_groups.setdefault(sec, []).append(col)
+        grouped.setdefault(sec, []).append(col)
 
     sector_series: dict[str, pd.Series] = {}
     sector_labels: dict[str, str] = {}
-    for sec in sorted(sector_groups.keys()):
-        cols = sector_groups[sec]
+    for sec in sorted(grouped.keys()):
+        cols = grouped[sec]
         sector_series[sec] = prices_df[cols].mean(axis=1, skipna=True)
-        sector_labels[sec] = ", ".join(str(c).upper() for c in cols)
+        sector_labels[sec] = ", ".join(str(c).strip().upper() for c in cols)
 
-    return pd.DataFrame(sector_series, index=prices_df.index), sector_labels
+    sector_df = pd.DataFrame(sector_series, index=prices_df.index).dropna(
+        how="all"
+    )
+    return sector_df, sector_labels
 
 
 def build_line_figure(
@@ -935,19 +578,26 @@ def build_line_figure(
     scale_mode: str,
     y_title: str,
     entity_label: str = "Series",
+    selected_tf: str = "",
 ) -> go.Figure:
-    """Builds a Plotly line chart in Normalized (% Change) or Actual Price mode."""
+    """Builds a Plotly line chart with day-by-day dates when viewing the 1 Month timeline."""
+    is_one_month = selected_tf == "1 Month"
+
     if scale_mode == "Normalized (% Change)":
         plot_df = pd.DataFrame(index=series_df.index)
         for col in series_df.columns:
             s = series_df[col].dropna()
             if not s.empty and float(s.iloc[0]) != 0:
                 start_val = float(s.iloc[0])
-                plot_df[col] = ((series_df[col] - start_val) / start_val) * 100.0
+                plot_df[col] = (
+                    (series_df[col] - start_val) / start_val
+                ) * 100.0
         hover_fmt = "%{y:+.2f}%"
     else:
         plot_df = series_df
         hover_fmt = "%{y:,.2f}"
+
+    date_hover_fmt = "%d %b %Y" if is_one_month else "%Y-%m-%d %H:%M"
 
     fig = go.Figure()
     for col in plot_df.columns:
@@ -955,27 +605,31 @@ def build_line_figure(
             go.Scatter(
                 x=plot_df.index,
                 y=plot_df[col],
-                mode="lines",
-                name=str(col),
+                mode="lines+markers" if is_one_month else "lines",
+                name=col,
                 hovertemplate=(
-                    f"<b>{entity_label}: {col}</b><br>"
-                    "%{{x}}<br>"
-                    f"{hover_fmt}<extra></extra>"
+                    f"<b>{col}</b><br>%{{x|{date_hover_fmt}}}<br>{hover_fmt}<extra></extra>"
                 ),
             )
         )
 
+    xaxis_cfg: dict = {"title": "Day" if is_one_month else "Date / Time"}
+    if is_one_month:
+        # 86,400,000 ms = 1 day; formats x-axis ticks as day and month (e.g., 15 Nov)
+        xaxis_cfg.update(
+            {
+                "dtick": 86_400_000,
+                "tickformat": "%d %b",
+            }
+        )
+
     fig.update_layout(
         hovermode="closest",
-        xaxis_title="Date / Time",
+        xaxis=xaxis_cfg,
         yaxis_title=y_title,
-        height=500,
+        height=520,
         legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0,
+            orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0
         ),
     )
     return fig
@@ -1282,7 +936,7 @@ with col_p1:
     selected_tf = st.radio(
         "Timeline",
         options=list(TIMELINE_PRESETS.keys()),
-        index=5,  # Default: 1 Year
+        index=2,  # Default: 1 Month so day-by-day dates show right away
         horizontal=True,
     )
 with col_p2:
@@ -1318,7 +972,9 @@ with tab_shares:
             "Select at least one share from your watchlist or enter a ticker."
         )
     else:
-        prices = fetch_timeline_prices(tickers, selected_tf, start_dt, end_dt)
+        prices = fetch_timeline_prices(
+            tickers, selected_tf, start_dt, end_dt
+        )
         if prices.empty:
             st.warning(
                 "No price data available for the selected tickers or timeline."
@@ -1330,7 +986,11 @@ with tab_shares:
                 else "Price (USD / GBP)"
             )
             share_fig = build_line_figure(
-                prices, scale_mode, share_y_label, entity_label="Share"
+                prices,
+                scale_mode,
+                share_y_label,
+                entity_label="Share",
+                selected_tf=selected_tf,
             )
             st.plotly_chart(share_fig, use_container_width=True)
 
@@ -1351,7 +1011,9 @@ with tab_sectors:
             "Select at least one share from your watchlist or enter a ticker."
         )
     else:
-        prices = fetch_timeline_prices(tickers, selected_tf, start_dt, end_dt)
+        prices = fetch_timeline_prices(
+            tickers, selected_tf, start_dt, end_dt
+        )
         if prices.empty:
             st.warning(
                 "No price data available for the selected tickers or timeline."
@@ -1418,6 +1080,7 @@ with tab_sectors:
                     scale_mode,
                     sector_y_label,
                     entity_label="Sector",
+                    selected_tf=selected_tf,
                 )
                 st.plotly_chart(sector_fig, use_container_width=True)
 
@@ -1485,6 +1148,7 @@ with tab_ftse_sectors:
                 scale_mode,
                 ftse_y_label,
                 entity_label="FTSE 100 Sector",
+                selected_tf=selected_tf,
             )
             st.plotly_chart(ftse_fig, use_container_width=True)
 
@@ -1550,6 +1214,7 @@ with tab_sp500_sectors:
                 scale_mode,
                 sp500_y_label,
                 entity_label="S&P 500 Sector",
+                selected_tf=selected_tf,
             )
             st.plotly_chart(sp500_fig, use_container_width=True)
 
