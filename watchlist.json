@@ -40,5 +40,7 @@
         "STAN.L",
         "TMPL.L"
     ],
-    "Individuals": []
+    "Individuals": [
+        "TMPL.L"
+    ]
 }
