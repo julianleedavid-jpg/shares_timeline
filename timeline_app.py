@@ -1061,19 +1061,17 @@ def build_share_summary_with_valuation(
     margin_of_safety: float,
     sector_overrides: dict[str, str] | None = None,
     peer_universe_tickers: list[str] | None = None,
+    benchmark_label: str = "Watchlist / Active Peers",
 ) -> pd.DataFrame:
     """Combines period performance, DCF valuation, and sector peer comparisons."""
     overrides = sector_overrides or {}
-    allow_live_sectors = len(prices_df.columns) <= 30
-
-    # Include peer tickers from the active watchlist/universe so sector averages
-    # reflect competitors even when only one share is currently selected in the chart.
     universe = list(
         dict.fromkeys(
             [str(c).strip().upper() for c in prices_df.columns]
             + [str(t).strip().upper() for t in (peer_universe_tickers or [])]
         )
     )
+    allow_live_sectors = len(universe) <= 30
 
     val_by_sym: dict[str, dict] = {}
     sector_by_sym: dict[str, str] = {}
@@ -1119,7 +1117,6 @@ def build_share_summary_with_valuation(
         val_data = val_by_sym[sym]
         sec = sector_by_sym[sym]
 
-        # Competitors in the same sector (excluding the ticker itself when peers exist)
         same_sector_syms = [
             other
             for other in universe
@@ -1184,6 +1181,7 @@ def build_share_summary_with_valuation(
             {
                 "Ticker": sym,
                 "Sector": sec,
+                "Peer Pool": benchmark_label,
                 "Peers": ", ".join(competitor_syms[:4])
                 + ("..." if len(competitor_syms) > 4 else "")
                 if competitor_syms
@@ -1618,8 +1616,29 @@ with tab_shares:
             st.plotly_chart(share_fig, use_container_width=True)
 
             st.subheader("Share Period Performance Summary")
+            compare_against_ftse100 = st.checkbox(
+                "Compare peers against all FTSE 100 constituents in the same sector",
+                value=True,
+                key="peer_vs_ftse100_checkbox",
+            )
+
+            if compare_against_ftse100:
+                peer_universe = list(
+                    dict.fromkeys(
+                        get_live_ftse100_tickers()
+                        + wl_tickers
+                        + list(prices.columns)
+                    )
+                )
+                peer_pool_label = "All FTSE 100 Sector Peers"
+            else:
+                peer_universe = list(
+                    dict.fromkeys(wl_tickers + list(prices.columns))
+                )
+                peer_pool_label = f"Watchlist ({selected_wl}) Sector Peers"
+
             with st.spinner(
-                "Calculating Fair Price, valuation metrics & sector peer comparisons..."
+                "Calculating Fair Price, valuation metrics & FTSE 100 sector peer comparisons..."
             ):
                 summary_df = build_share_summary_with_valuation(
                     prices_df=prices,
@@ -1628,7 +1647,8 @@ with tab_shares:
                     terminal_rate=terminal_rate,
                     margin_of_safety=margin_of_safety,
                     sector_overrides=st.session_state.sector_overrides,
-                    peer_universe_tickers=wl_tickers,
+                    peer_universe_tickers=peer_universe,
+                    benchmark_label=peer_pool_label,
                 )
 
             if not summary_df.empty:
