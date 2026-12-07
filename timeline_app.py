@@ -495,6 +495,375 @@ def resolve_ticker_sector(
     return "Unclassified"
 
 
+# ==========================================
+# VALUATION & FUNDAMENTALS ENGINE
+# ==========================================
+def get_fallback_price(ticker_symbol: str) -> float | None:
+    """Fetches the latest close price via yf.download() when quoteSummary/.info price is unavailable."""
+    symbol = ticker_symbol.strip().upper()
+    is_uk = symbol.endswith(".L")
+    try:
+        hist = yf.download(symbol, period="5d", progress=False)
+        if hist is not None and not hist.empty and "Close" in hist.columns:
+            closes = hist["Close"].dropna()
+            if isinstance(closes, pd.DataFrame):
+                closes = closes.iloc[:, 0].dropna()
+            if not closes.empty:
+                price = float(closes.iloc[-1])
+                return (price / 100.0) if is_uk else price
+    except Exception:
+        pass
+    return None
+
+
+def get_pe_ratio(
+    info: dict,
+    stock: yf.Ticker | None = None,
+    current_price: float | None = None,
+    shares_outstanding: float | None = None,
+) -> float | None:
+    """Extracts trailing/forward P/E from info, falling back to price / (Net Income / shares)."""
+    pe = info.get("trailingPE") or info.get("forwardPE")
+    if isinstance(pe, (int, float)) and pe > 0:
+        return round(float(pe), 2)
+
+    if stock is not None and current_price and current_price > 0:
+        shares = shares_outstanding or info.get("sharesOutstanding")
+        if not shares and info.get("marketCap"):
+            shares = float(info["marketCap"]) / float(current_price)
+        if shares and shares > 0:
+            try:
+                fin = stock.financials
+                if fin is not None and not fin.empty:
+                    latest_fin = fin.iloc[:, 0]
+                    for key in [
+                        "Net Income",
+                        "Net Income Common Stockholders",
+                        "Net Income From Continuing Operation",
+                    ]:
+                        if key in latest_fin.index and pd.notna(latest_fin.get(key)):
+                            net_income = float(latest_fin.get(key))
+                            eps = net_income / float(shares)
+                            if eps > 0:
+                                return round(float(current_price) / eps, 2)
+                            break
+            except Exception:
+                pass
+    return None
+
+
+def get_return_on_equity(
+    info: dict, stock: yf.Ticker | None = None
+) -> float | None:
+    """Extracts ROE (%) from info, falling back to Net Income / Stockholder Equity."""
+    roe = info.get("returnOnEquity")
+    if roe is not None and pd.notna(roe):
+        if abs(float(roe)) < 2.0:
+            return round(float(roe) * 100, 2)
+        return round(float(roe), 2)
+
+    if stock is not None:
+        try:
+            fin = stock.financials
+            bs = (
+                stock.quarterly_balance_sheet
+                if not stock.quarterly_balance_sheet.empty
+                else stock.balance_sheet
+            )
+            if fin is not None and not fin.empty and bs is not None and not bs.empty:
+                latest_fin = fin.iloc[:, 0]
+                latest_bs = bs.iloc[:, 0]
+
+                net_income = None
+                for key in [
+                    "Net Income",
+                    "Net Income Common Stockholders",
+                    "Net Income From Continuing Operation",
+                ]:
+                    if key in latest_fin.index and pd.notna(latest_fin.get(key)):
+                        net_income = float(latest_fin.get(key))
+                        break
+
+                equity = None
+                for key in [
+                    "Total Stockholder Equity",
+                    "Stockholders Equity",
+                    "Common Stock Equity",
+                ]:
+                    if key in latest_bs.index and pd.notna(latest_bs.get(key)):
+                        equity = float(latest_bs.get(key))
+                        break
+
+                if net_income is not None and equity and equity != 0:
+                    return round((net_income / equity) * 100.0, 2)
+        except Exception:
+            pass
+    return None
+
+
+def get_debt_to_equity(info: dict, stock: yf.Ticker) -> float | None:
+    """Extracts Debt to Equity ratio, checking quarterly balance sheet as fallback."""
+    dte = info.get("debtToEquity")
+    if dte is not None:
+        if dte > 10.0:
+            return round(dte / 100.0, 2)
+        return round(dte, 2)
+
+    try:
+        bs = stock.quarterly_balance_sheet
+        if bs.empty:
+            bs = stock.balance_sheet
+
+        if not bs.empty:
+            total_debt = None
+            for key in ["Total Debt", "Short Long Term Debt", "Long Term Debt"]:
+                if key in bs.index:
+                    total_debt = bs.loc[key].iloc[0]
+                    break
+
+            total_equity = None
+            for key in [
+                "Total Stockholder Equity",
+                "Stockholders Equity",
+                "Common Stock Equity",
+            ]:
+                if key in bs.index:
+                    total_equity = bs.loc[key].iloc[0]
+                    break
+
+            if total_debt is not None and total_equity and total_equity > 0:
+                return round(float(total_debt) / float(total_equity), 2)
+    except Exception:
+        pass
+
+    return None
+
+
+def get_dividend_yield(
+    info: dict,
+    stock: yf.Ticker | None = None,
+    current_price: float | None = None,
+    is_uk_stock: bool = False,
+) -> float | None:
+    """Extracts annual dividend yield (%), falling back to trailing 12M dividends."""
+    raw_yield = info.get("dividendYield")
+    if raw_yield is not None and pd.notna(raw_yield):
+        if 0 < float(raw_yield) < 0.30:
+            return round(float(raw_yield) * 100, 2)
+        elif 0.30 <= float(raw_yield) <= 50.0:
+            return round(float(raw_yield), 2)
+
+    div_rate = info.get("dividendRate") or info.get("trailingAnnualDividendRate")
+    price = current_price or info.get("currentPrice") or info.get("regularMarketPrice")
+    if div_rate and price and price > 0:
+        calc_yield = (float(div_rate) / float(price)) * 100.0
+        if 0.05 <= calc_yield <= 50.0:
+            return round(calc_yield, 2)
+        if is_uk_stock:
+            calc_yield_adj = ((float(div_rate) / 100.0) / float(price)) * 100.0
+            if 0.05 <= calc_yield_adj <= 50.0:
+                return round(calc_yield_adj, 2)
+
+    if stock is not None and price and price > 0:
+        try:
+            divs = stock.dividends
+            if divs is not None and not divs.empty:
+                cutoff = pd.Timestamp.now(tz=divs.index.tz) - pd.Timedelta(days=365)
+                ttm_divs = float(divs[divs.index >= cutoff].sum())
+                if ttm_divs > 0:
+                    if is_uk_stock:
+                        ttm_divs = ttm_divs / 100.0
+                    ytd_pct = (ttm_divs / float(price)) * 100.0
+                    if 0.05 <= ytd_pct <= 50.0:
+                        return round(ytd_pct, 2)
+        except Exception:
+            pass
+
+    return 0.00
+
+
+@st.cache_data(ttl=900)
+def evaluate_share_valuation(
+    ticker_symbol: str,
+    growth_rate: float,
+    discount_rate: float,
+    terminal_growth_rate: float,
+    margin_of_safety: float,
+    fallback_latest_price: float | None = None,
+    years: int = 10,
+) -> dict:
+    """Calculates Current Price, Fair Price (Intrinsic Value), Buy Price, Upside, and key ratios."""
+    ticker_symbol = ticker_symbol.strip().upper()
+    is_uk_stock = ticker_symbol.endswith(".L")
+    currency_symbol = "£" if is_uk_stock else "$"
+
+    stock = None
+    info = {}
+    for attempt in range(2):
+        try:
+            t_obj = yf.Ticker(ticker_symbol)
+            raw_info = t_obj.info
+            if isinstance(raw_info, dict) and raw_info:
+                stock = t_obj
+                info = raw_info
+                break
+            stock = t_obj
+        except Exception as e:
+            err_msg = str(e).lower()
+            if "ratelimit" in err_msg or "429" in err_msg or "too many" in err_msg:
+                time.sleep(1.2 * (attempt + 1))
+            else:
+                break
+
+    current_price = info.get("currentPrice") or info.get("regularMarketPrice")
+    if current_price and is_uk_stock:
+        current_price = float(current_price) / 100.0
+    elif current_price is not None:
+        current_price = float(current_price)
+
+    if current_price is None and fallback_latest_price is not None:
+        current_price = float(fallback_latest_price)
+    if current_price is None:
+        current_price = get_fallback_price(ticker_symbol)
+
+    financial_currency = str(info.get("financialCurrency", "")).upper()
+
+    # Shares outstanding with fast_info fallback
+    shares_outstanding = info.get("sharesOutstanding")
+    market_cap = info.get("marketCap")
+    if not shares_outstanding and market_cap and current_price and current_price > 0:
+        shares_outstanding = float(market_cap) / float(current_price)
+
+    if not shares_outstanding and stock is not None:
+        try:
+            fi = stock.fast_info
+            fast_shares = getattr(fi, "shares", None)
+            fast_mcap = getattr(fi, "market_cap", None)
+            if fast_shares and fast_shares > 0:
+                shares_outstanding = float(fast_shares)
+            elif fast_mcap and current_price and current_price > 0:
+                shares_outstanding = float(fast_mcap) / float(current_price)
+        except Exception:
+            pass
+
+    pe_ratio = get_pe_ratio(info, stock, current_price, shares_outstanding)
+    roe = get_return_on_equity(info, stock)
+    dte = get_debt_to_equity(info, stock) if stock is not None else None
+    div_yield = get_dividend_yield(info, stock, current_price, is_uk_stock)
+
+    base_result = {
+        "Ticker": ticker_symbol,
+        "Currency": currency_symbol,
+        "Current Price": round(current_price, 2) if current_price is not None else None,
+        "Fair Price": None,
+        "Buy Price (MOS)": None,
+        "Upside (%)": None,
+        "P/E Ratio": pe_ratio,
+        "ROE (%)": roe,
+        "Owner Earn/Sh": None,
+        "Debt/Equity": dte,
+        "Div Yield (%)": div_yield,
+        "Valuation Status": "N/A (Data Limited)",
+    }
+
+    if not current_price or not shares_outstanding or stock is None:
+        return base_result
+
+    # Owner Earnings extraction (Operating Cash Flow - CapEx, with Net Income / EPS fallbacks)
+    operating_cf = None
+    capex = 0.0
+    try:
+        cashflow = stock.cashflow
+        if cashflow is not None and not cashflow.empty:
+            latest_cf = cashflow.iloc[:, 0]
+            operating_cf = latest_cf.get("Operating Cash Flow") or latest_cf.get("Free Cash Flow")
+            raw_capex = latest_cf.get("Capital Expenditure") or latest_cf.get("Capital Expenditures")
+            if raw_capex is not None and pd.notna(raw_capex):
+                capex = abs(float(raw_capex))
+    except Exception:
+        pass
+
+    if operating_cf is None:
+        operating_cf = info.get("freeCashflow") or info.get("operatingCashflow")
+
+    if operating_cf is None:
+        try:
+            financials = stock.financials
+            if financials is not None and not financials.empty:
+                latest_fin = financials.iloc[:, 0]
+                for net_inc_key in [
+                    "Net Income",
+                    "Net Income Common Stockholders",
+                    "Net Income From Continuing Operation",
+                    "Net Income Including Noncontrolling Interests",
+                    "Normalized Income",
+                ]:
+                    if net_inc_key in latest_fin.index and pd.notna(latest_fin.get(net_inc_key)):
+                        operating_cf = float(latest_fin.get(net_inc_key))
+                        break
+        except Exception:
+            pass
+
+    eps = info.get("trailingEps") or info.get("forwardEps")
+    if operating_cf is None and eps:
+        operating_cf = float(eps) * float(shares_outstanding)
+
+    if operating_cf is None or pd.isna(operating_cf):
+        return base_result
+
+    owner_earnings = float(operating_cf) - capex
+    owner_earnings_per_share = owner_earnings / float(shares_outstanding)
+
+    if is_uk_stock and financial_currency == "GBX":
+        owner_earnings_per_share = owner_earnings_per_share / 100.0
+
+    # 10-Year Discounted Cash Flow (DCF) for Fair Price
+    if discount_rate <= terminal_growth_rate:
+        return base_result
+
+    pv_future_cash_flows = 0.0
+    projected_oe = owner_earnings_per_share
+    for year in range(1, years + 1):
+        projected_oe *= 1.0 + growth_rate
+        pv_future_cash_flows += projected_oe / ((1.0 + discount_rate) ** year)
+
+    terminal_value = (
+        projected_oe
+        * (1.0 + terminal_growth_rate)
+        / (discount_rate - terminal_growth_rate)
+    )
+    discounted_terminal_value = terminal_value / ((1.0 + discount_rate) ** years)
+
+    fair_price = pv_future_cash_flows + discounted_terminal_value
+    buy_price = fair_price * (1.0 - margin_of_safety)
+    upside = ((fair_price - current_price) / current_price) * 100.0
+
+    if fair_price <= 0:
+        status = "OVERVALUED (Negative Cash Flow)"
+    elif current_price <= buy_price:
+        status = "DEEP VALUE"
+    elif current_price <= fair_price * 0.90:
+        status = "BUY"
+    elif current_price <= fair_price:
+        status = "FAIR"
+    else:
+        status = "OVERVALUED"
+
+    base_result.update(
+        {
+            "Fair Price": round(fair_price, 2),
+            "Buy Price (MOS)": round(buy_price, 2),
+            "Upside (%)": round(upside, 2),
+            "Owner Earn/Sh": round(owner_earnings_per_share, 2),
+            "Valuation Status": status,
+        }
+    )
+    return base_result
+
+
+# ==========================================
+# TIMELINE FETCHING & CHARTING
+# ==========================================
 @st.cache_data(ttl=300)
 def fetch_timeline_prices(
     ticker_list: list[str], tf: str, start_dt=None, end_dt=None
@@ -615,7 +984,6 @@ def build_line_figure(
 
     xaxis_cfg: dict = {"title": "Day" if is_one_month else "Date / Time"}
     if is_one_month:
-        # 86,400,000 ms = 1 day; formats x-axis ticks as day and month (e.g., 15 Nov)
         xaxis_cfg.update(
             {
                 "dtick": 86_400_000,
@@ -666,9 +1034,99 @@ def build_summary_rows(
     return rows
 
 
+def build_share_summary_with_valuation(
+    prices_df: pd.DataFrame,
+    growth_rate: float,
+    discount_rate: float,
+    terminal_rate: float,
+    margin_of_safety: float,
+) -> pd.DataFrame:
+    """Combines period performance metrics with Current Price, Fair Price, and fundamental ratios."""
+    rows = []
+    for col in prices_df.columns:
+        s = prices_df[col].dropna()
+        if s.empty:
+            continue
+
+        sym = str(col).strip().upper()
+        start_p = float(s.iloc[0])
+        latest_series_p = float(s.iloc[-1])
+        diff = latest_series_p - start_p
+        pct = (diff / start_p) * 100.0 if start_p else 0.0
+
+        val_data = evaluate_share_valuation(
+            ticker_symbol=sym,
+            growth_rate=growth_rate,
+            discount_rate=discount_rate,
+            terminal_growth_rate=terminal_rate,
+            margin_of_safety=margin_of_safety,
+            fallback_latest_price=latest_series_p,
+        )
+
+        rows.append(
+            {
+                "Ticker": sym,
+                "Currency": val_data["Currency"],
+                "Start": round(start_p, 2),
+                "Current Price": val_data["Current Price"],
+                "Fair Price": val_data["Fair Price"],
+                "Buy Price (MOS)": val_data["Buy Price (MOS)"],
+                "Upside (%)": val_data["Upside (%)"],
+                "Change": round(diff, 2),
+                "Change (%)": round(pct, 2),
+                "Period Low": round(float(s.min()), 2),
+                "Period High": round(float(s.max()), 2),
+                "P/E Ratio": val_data["P/E Ratio"],
+                "ROE (%)": val_data["ROE (%)"],
+                "Owner Earn/Sh": val_data["Owner Earn/Sh"],
+                "Debt/Equity": val_data["Debt/Equity"],
+                "Div Yield (%)": val_data["Div Yield (%)"],
+                "Valuation Status": val_data["Valuation Status"],
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def style_share_summary_df(df: pd.DataFrame):
+    """Formats numeric columns and color-codes Valuation Status."""
+    def color_status(val):
+        str_val = str(val)
+        if "DEEP VALUE" in str_val:
+            return "background-color: #c3e6cb; color: #0b5121; font-weight: bold;"
+        elif "BUY" in str_val:
+            return "background-color: #d4edda; color: #155724;"
+        elif "FAIR" in str_val:
+            return "background-color: #fff3cd; color: #856404;"
+        elif "OVERVALUED" in str_val:
+            return "background-color: #f8d7da; color: #721c24;"
+        return ""
+
+    format_dict = {
+        "Start": "{:.2f}",
+        "Current Price": "{:.2f}",
+        "Fair Price": "{:.2f}",
+        "Buy Price (MOS)": "{:.2f}",
+        "Upside (%)": "{:+.2f}",
+        "Change": "{:+.2f}",
+        "Change (%)": "{:+.2f}",
+        "Period Low": "{:.2f}",
+        "Period High": "{:.2f}",
+        "P/E Ratio": "{:.2f}",
+        "ROE (%)": "{:.2f}",
+        "Owner Earn/Sh": "{:.2f}",
+        "Debt/Equity": "{:.2f}",
+        "Div Yield (%)": "{:.2f}",
+    }
+
+    return df.style.format(format_dict, na_rep="N/A").map(
+        color_status, subset=["Valuation Status"]
+    )
+
+
 # --- STREAMLIT APP UI ---
 st.set_page_config(
-    page_title="Watchlist & Sector Share Price Timeline",
+    page_title="Watchlist, Sector & Valuation Timeline",
     page_icon="📊",
     layout="wide",
 )
@@ -695,7 +1153,29 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("📊 Watchlist & Sector Share Price Timeline")
+st.title("📊 Watchlist, Sector & Valuation Timeline")
+
+# --- SIDEBAR: DCF FAIR VALUE PARAMETERS ---
+with st.sidebar:
+    st.header("⚖️ Fair Price (DCF) Parameters")
+    st.caption(
+        "Adjust assumptions used to calculate Fair Price (Intrinsic Value) in the Share Period Performance Summary."
+    )
+    growth_rate = (
+        st.slider("Expected 10Y Growth Rate (%)", 0.0, 30.0, 8.0, step=0.5)
+        / 100.0
+    )
+    discount_rate = (
+        st.slider("Target Discount Rate (%)", 5.0, 20.0, 10.0, step=0.5)
+        / 100.0
+    )
+    terminal_rate = (
+        st.slider("Terminal Growth Rate (%)", 0.0, 5.0, 2.5, step=0.25)
+        / 100.0
+    )
+    margin_of_safety = (
+        st.slider("Margin of Safety (%)", 0, 50, 25, step=5) / 100.0
+    )
 
 if "watchlists" not in st.session_state:
     st.session_state.watchlists = load_watchlists()
@@ -936,7 +1416,7 @@ with col_p1:
     selected_tf = st.radio(
         "Timeline",
         options=list(TIMELINE_PRESETS.keys()),
-        index=2,  # Default: 1 Month so day-by-day dates show right away
+        index=2,  # Default: 1 Month
         horizontal=True,
     )
 with col_p2:
@@ -958,14 +1438,14 @@ if selected_tf == "Custom":
 
 tab_shares, tab_sectors, tab_ftse_sectors, tab_sp500_sectors = st.tabs(
     [
-        "📈 Share Price Timeline",
+        "📈 Share Price & Valuation Timeline",
         "🏢 Watchlist Sector Timeline",
         "🇬🇧 FTSE 100 Sector Timeline",
         "🇺🇸 S&P 500 Sector Timeline",
     ]
 )
 
-# --- TAB 1: INDIVIDUAL SHARE TIMELINE ---
+# --- TAB 1: INDIVIDUAL SHARE TIMELINE + VALUATION SUMMARY ---
 with tab_shares:
     if not tickers:
         st.info(
@@ -995,12 +1475,27 @@ with tab_shares:
             st.plotly_chart(share_fig, use_container_width=True)
 
             st.subheader("Share Period Performance Summary")
-            share_rows = build_summary_rows(prices, "Ticker")
-            if share_rows:
+            with st.spinner("Calculating Fair Price & valuation metrics..."):
+                summary_df = build_share_summary_with_valuation(
+                    prices_df=prices,
+                    growth_rate=growth_rate,
+                    discount_rate=discount_rate,
+                    terminal_rate=terminal_rate,
+                    margin_of_safety=margin_of_safety,
+                )
+
+            if not summary_df.empty:
                 st.dataframe(
-                    pd.DataFrame(share_rows),
+                    style_share_summary_df(summary_df),
                     use_container_width=True,
                     hide_index=True,
+                )
+                csv_summary = summary_df.to_csv(index=False).encode("utf-8")
+                st.download_button(
+                    label="📥 Download Performance & Valuation Summary (CSV)",
+                    data=csv_summary,
+                    file_name=f"{slug_name}_performance_valuation.csv",
+                    mime="text/csv",
                 )
 
 # --- TAB 2: WATCHLIST SECTOR AVERAGE TIMELINE ---
