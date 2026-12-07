@@ -154,7 +154,7 @@ KNOWN_TICKER_SECTORS = {
     "IMI.L": "Industrials", "INF.L": "Industrials", "ITRK.L": "Industrials",
     "REL.L": "Industrials", "RTO.L": "Industrials", "SMIN.L": "Industrials",
     "WEIR.L": "Industrials", "AAF.L": "Industrials", "BBY.L": "Industrials",
-    "MRO.L": "Industrials",
+    "MRO.L": "Industrials", "KMK.L": "Industrials",
     "XOM": "Energy", "CVX": "Energy", "COP": "Energy",
     "APA": "Energy", "SHEL.L": "Energy", "BP.L": "Energy",
     "LIN": "Basic Materials", "APD": "Basic Materials", "ALB": "Basic Materials",
@@ -318,7 +318,7 @@ def load_watchlists() -> dict:
         try:
             with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            if isinstance(data, list):
+            if isinstance(data, list) and data:
                 return {"Main Watchlist": clean_tickers(data)}
             if isinstance(data, dict) and data:
                 return {k: clean_tickers(v) for k, v in data.items()}
@@ -817,10 +817,31 @@ def evaluate_share_valuation(
     if is_uk_stock and financial_currency == "GBX":
         owner_earnings_per_share = owner_earnings_per_share / 100.0
 
-    # 10-Year Discounted Cash Flow (DCF) for Fair Price
-    if discount_rate <= terminal_growth_rate:
+    oe_per_share_rounded = round(owner_earnings_per_share, 2)
+
+    # Guard against non-positive Owner Earnings or invalid discount/terminal rate spread
+    if owner_earnings_per_share <= 0:
+        base_result.update(
+            {
+                "Fair Price": None,
+                "Buy Price (MOS)": None,
+                "Upside (%)": None,
+                "Owner Earn/Sh": oe_per_share_rounded,
+                "Valuation Status": "N/A (Neg. Owner Earnings)",
+            }
+        )
         return base_result
 
+    if discount_rate <= terminal_growth_rate:
+        base_result.update(
+            {
+                "Owner Earn/Sh": oe_per_share_rounded,
+                "Valuation Status": "N/A (Discount <= Terminal)",
+            }
+        )
+        return base_result
+
+    # 10-Year Discounted Cash Flow (DCF) for Fair Price
     pv_future_cash_flows = 0.0
     projected_oe = owner_earnings_per_share
     for year in range(1, years + 1):
@@ -838,9 +859,7 @@ def evaluate_share_valuation(
     buy_price = fair_price * (1.0 - margin_of_safety)
     upside = ((fair_price - current_price) / current_price) * 100.0
 
-    if fair_price <= 0:
-        status = "OVERVALUED (Negative Cash Flow)"
-    elif current_price <= buy_price:
+    if current_price <= buy_price:
         status = "DEEP VALUE"
     elif current_price <= fair_price * 0.90:
         status = "BUY"
@@ -854,7 +873,7 @@ def evaluate_share_valuation(
             "Fair Price": round(fair_price, 2),
             "Buy Price (MOS)": round(buy_price, 2),
             "Upside (%)": round(upside, 2),
-            "Owner Earn/Sh": round(owner_earnings_per_share, 2),
+            "Owner Earn/Sh": oe_per_share_rounded,
             "Valuation Status": status,
         }
     )
@@ -1100,6 +1119,8 @@ def style_share_summary_df(df: pd.DataFrame):
             return "background-color: #fff3cd; color: #856404;"
         elif "OVERVALUED" in str_val:
             return "background-color: #f8d7da; color: #721c24;"
+        elif "Neg. Owner Earnings" in str_val:
+            return "background-color: #e2e8f0; color: #334155; font-style: italic;"
         return ""
 
     format_dict = {
