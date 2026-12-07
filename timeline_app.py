@@ -1059,48 +1059,156 @@ def build_share_summary_with_valuation(
     discount_rate: float,
     terminal_rate: float,
     margin_of_safety: float,
+    sector_overrides: dict[str, str] | None = None,
+    peer_universe_tickers: list[str] | None = None,
 ) -> pd.DataFrame:
-    """Combines period performance metrics with Current Price, Fair Price, and fundamental ratios."""
-    rows = []
+    """Combines period performance, DCF valuation, and sector peer comparisons."""
+    overrides = sector_overrides or {}
+    allow_live_sectors = len(prices_df.columns) <= 30
+
+    # Include peer tickers from the active watchlist/universe so sector averages
+    # reflect competitors even when only one share is currently selected in the chart.
+    universe = list(
+        dict.fromkeys(
+            [str(c).strip().upper() for c in prices_df.columns]
+            + [str(t).strip().upper() for t in (peer_universe_tickers or [])]
+        )
+    )
+
+    val_by_sym: dict[str, dict] = {}
+    sector_by_sym: dict[str, str] = {}
+    perf_by_sym: dict[str, dict] = {}
+
     for col in prices_df.columns:
         s = prices_df[col].dropna()
         if s.empty:
             continue
-
         sym = str(col).strip().upper()
         start_p = float(s.iloc[0])
         latest_series_p = float(s.iloc[-1])
         diff = latest_series_p - start_p
         pct = (diff / start_p) * 100.0 if start_p else 0.0
 
-        val_data = evaluate_share_valuation(
+        perf_by_sym[sym] = {
+            "Start": round(start_p, 2),
+            "Latest_Series": latest_series_p,
+            "Change": round(diff, 2),
+            "Change (%)": round(pct, 2),
+            "Period Low": round(float(s.min()), 2),
+            "Period High": round(float(s.max()), 2),
+        }
+
+    for sym in universe:
+        sector_by_sym[sym] = resolve_ticker_sector(
+            sym, overrides, allow_live_lookup=allow_live_sectors
+        )
+        fallback_p = (
+            perf_by_sym[sym]["Latest_Series"] if sym in perf_by_sym else None
+        )
+        val_by_sym[sym] = evaluate_share_valuation(
             ticker_symbol=sym,
             growth_rate=growth_rate,
             discount_rate=discount_rate,
             terminal_growth_rate=terminal_rate,
             margin_of_safety=margin_of_safety,
-            fallback_latest_price=latest_series_p,
+            fallback_latest_price=fallback_p,
         )
+
+    rows = []
+    for sym, perf in perf_by_sym.items():
+        val_data = val_by_sym[sym]
+        sec = sector_by_sym[sym]
+
+        # Competitors in the same sector (excluding the ticker itself when peers exist)
+        same_sector_syms = [
+            other
+            for other in universe
+            if sector_by_sym.get(other) == sec and sec != "Unclassified"
+        ]
+        competitor_syms = [t for t in same_sector_syms if t != sym]
+        peer_pool = competitor_syms if competitor_syms else same_sector_syms
+
+        peer_pes = [
+            val_by_sym[t]["P/E Ratio"]
+            for t in peer_pool
+            if isinstance(val_by_sym[t].get("P/E Ratio"), (int, float))
+            and val_by_sym[t]["P/E Ratio"] > 0
+        ]
+        peer_roes = [
+            val_by_sym[t]["ROE (%)"]
+            for t in peer_pool
+            if isinstance(val_by_sym[t].get("ROE (%)"), (int, float))
+        ]
+        peer_upsides = [
+            val_by_sym[t]["Upside (%)"]
+            for t in peer_pool
+            if isinstance(val_by_sym[t].get("Upside (%)"), (int, float))
+        ]
+
+        sec_avg_pe = round(sum(peer_pes) / len(peer_pes), 2) if peer_pes else None
+        sec_avg_roe = round(sum(peer_roes) / len(peer_roes), 2) if peer_roes else None
+        sec_avg_upside = (
+            round(sum(peer_upsides) / len(peer_upsides), 2)
+            if peer_upsides
+            else None
+        )
+
+        own_pe = val_data["P/E Ratio"]
+        pe_vs_sector_pct = None
+        if (
+            isinstance(own_pe, (int, float))
+            and own_pe > 0
+            and isinstance(sec_avg_pe, (int, float))
+            and sec_avg_pe > 0
+        ):
+            pe_vs_sector_pct = round(
+                ((own_pe - sec_avg_pe) / sec_avg_pe) * 100.0, 2
+            )
+
+        own_upside = val_data["Upside (%)"]
+        if sec == "Unclassified" or not competitor_syms:
+            peer_view = "No Peers"
+        elif isinstance(pe_vs_sector_pct, (int, float)) and pe_vs_sector_pct <= -15.0:
+            if isinstance(own_upside, (int, float)) and (
+                sec_avg_upside is None or own_upside >= sec_avg_upside
+            ):
+                peer_view = "Cheaper & Higher Upside"
+            else:
+                peer_view = "Cheaper P/E vs Peers"
+        elif isinstance(pe_vs_sector_pct, (int, float)) and pe_vs_sector_pct >= 15.0:
+            peer_view = "Richer P/E vs Peers"
+        else:
+            peer_view = "In Line w/ Peers"
 
         rows.append(
             {
                 "Ticker": sym,
+                "Sector": sec,
+                "Peers": ", ".join(competitor_syms[:4])
+                + ("..." if len(competitor_syms) > 4 else "")
+                if competitor_syms
+                else "—",
                 "Currency": val_data["Currency"],
-                "Start": round(start_p, 2),
+                "Start": perf["Start"],
                 "Current Price": val_data["Current Price"],
                 "Fair Price": val_data["Fair Price"],
                 "Buy Price (MOS)": val_data["Buy Price (MOS)"],
                 "Upside (%)": val_data["Upside (%)"],
-                "Change": round(diff, 2),
-                "Change (%)": round(pct, 2),
-                "Period Low": round(float(s.min()), 2),
-                "Period High": round(float(s.max()), 2),
-                "P/E Ratio": val_data["P/E Ratio"],
+                "Sector Avg Upside (%)": sec_avg_upside,
+                "Change": perf["Change"],
+                "Change (%)": perf["Change (%)"],
+                "Period Low": perf["Period Low"],
+                "Period High": perf["Period High"],
+                "P/E Ratio": own_pe,
+                "Sector Avg P/E": sec_avg_pe,
+                "P/E vs Sector (%)": pe_vs_sector_pct,
                 "ROE (%)": val_data["ROE (%)"],
+                "Sector Avg ROE (%)": sec_avg_roe,
                 "Owner Earn/Sh": val_data["Owner Earn/Sh"],
                 "Debt/Equity": val_data["Debt/Equity"],
                 "Div Yield (%)": val_data["Div Yield (%)"],
                 "Valuation Status": val_data["Valuation Status"],
+                "Peer Comparison": peer_view,
             }
         )
 
@@ -1108,7 +1216,7 @@ def build_share_summary_with_valuation(
 
 
 def style_share_summary_df(df: pd.DataFrame):
-    """Formats numeric columns and color-codes Valuation Status."""
+    """Formats numeric columns and color-codes Valuation Status and Peer Comparison."""
     def color_status(val):
         str_val = str(val)
         if "DEEP VALUE" in str_val:
@@ -1123,25 +1231,39 @@ def style_share_summary_df(df: pd.DataFrame):
             return "background-color: #e2e8f0; color: #334155; font-style: italic;"
         return ""
 
+    def color_peer(val):
+        str_val = str(val)
+        if "Cheaper" in str_val:
+            return "background-color: #dcfce7; color: #166534;"
+        elif "Richer" in str_val:
+            return "background-color: #fee2e2; color: #991b1b;"
+        return ""
+
     format_dict = {
         "Start": "{:.2f}",
         "Current Price": "{:.2f}",
         "Fair Price": "{:.2f}",
         "Buy Price (MOS)": "{:.2f}",
         "Upside (%)": "{:+.2f}",
+        "Sector Avg Upside (%)": "{:+.2f}",
         "Change": "{:+.2f}",
         "Change (%)": "{:+.2f}",
         "Period Low": "{:.2f}",
         "Period High": "{:.2f}",
         "P/E Ratio": "{:.2f}",
+        "Sector Avg P/E": "{:.2f}",
+        "P/E vs Sector (%)": "{:+.2f}",
         "ROE (%)": "{:.2f}",
+        "Sector Avg ROE (%)": "{:.2f}",
         "Owner Earn/Sh": "{:.2f}",
         "Debt/Equity": "{:.2f}",
         "Div Yield (%)": "{:.2f}",
     }
 
-    return df.style.format(format_dict, na_rep="N/A").map(
-        color_status, subset=["Valuation Status"]
+    return (
+        df.style.format(format_dict, na_rep="N/A")
+        .map(color_status, subset=["Valuation Status"])
+        .map(color_peer, subset=["Peer Comparison"])
     )
 
 
@@ -1466,7 +1588,7 @@ tab_shares, tab_sectors, tab_ftse_sectors, tab_sp500_sectors = st.tabs(
     ]
 )
 
-# --- TAB 1: INDIVIDUAL SHARE TIMELINE + VALUATION SUMMARY ---
+# --- TAB 1: INDIVIDUAL SHARE TIMELINE + VALUATION & PEER SUMMARY ---
 with tab_shares:
     if not tickers:
         st.info(
@@ -1496,13 +1618,17 @@ with tab_shares:
             st.plotly_chart(share_fig, use_container_width=True)
 
             st.subheader("Share Period Performance Summary")
-            with st.spinner("Calculating Fair Price & valuation metrics..."):
+            with st.spinner(
+                "Calculating Fair Price, valuation metrics & sector peer comparisons..."
+            ):
                 summary_df = build_share_summary_with_valuation(
                     prices_df=prices,
                     growth_rate=growth_rate,
                     discount_rate=discount_rate,
                     terminal_rate=terminal_rate,
                     margin_of_safety=margin_of_safety,
+                    sector_overrides=st.session_state.sector_overrides,
+                    peer_universe_tickers=wl_tickers,
                 )
 
             if not summary_df.empty:
